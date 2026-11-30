@@ -1,0 +1,34 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Records</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
+<link href="css/style.css" rel="stylesheet"></head>
+<body class="app-page records-page"><nav class="sidebar" id="sidebar"></nav>
+<div class="main"><div class="topbar page-header"><div><h1>Records</h1><p>Search, review, and manage your saved forms.</p></div><a href="create-form.html" class="btn btn-primary"><i class="bi bi-plus-lg me-1" aria-hidden="true"></i>Create Form</a></div>
+<div class="card records-filter mb-3"><div class="row g-3">
+  <div class="col-sm-6 col-lg-3"><label class="form-label visually-hidden" for="search">Search records</label><div class="input-group"><span class="input-group-text"><i class="bi bi-search" aria-hidden="true"></i></span><input id="search" class="form-control" placeholder="Search records..."></div></div>
+  <div class="col-sm-6 col-lg-2"><label class="form-label visually-hidden" for="filterType">Form type</label><select id="filterType" class="form-select"><option value="">All Types</option><option>DR</option><option>PR</option><option>PO</option></select></div>
+  <div class="col-sm-6 col-lg-2"><label class="form-label visually-hidden" for="filterStatus">Status</label><select id="filterStatus" class="form-select"><option value="">All statuses</option><option value="saved">Saved</option><option value="pending">Pending</option><option value="processing">Processing</option><option value="approved">Approved</option><option value="issued">Issued</option><option value="completed">Completed</option><option value="rejected">Rejected</option><option value="cancelled">Cancelled</option></select></div>
+  <div class="col-sm-6 col-lg-2"><label class="form-label visually-hidden" for="filterFrom">From date</label><input id="filterFrom" type="date" class="form-control" aria-label="From date"></div>
+  <div class="col-sm-6 col-lg-2"><label class="form-label visually-hidden" for="filterTo">To date</label><input id="filterTo" type="date" class="form-control" aria-label="To date"></div>
+  <div class="col-sm-6 col-lg-1"><button id="clearRecordFilters" type="button" class="btn btn-link btn-sm text-nowrap"><i class="bi bi-x-circle me-1" aria-hidden="true"></i>Clear</button></div>
+</div></div>
+<section class="card records-selection-toolbar" aria-label="Selected record actions">
+  <div class="records-selection-summary"><label class="records-select-all"><input id="selectAllRecords" class="form-check-input" type="checkbox"><span>Select all visible</span></label><span id="selectionCount" role="status">0 selected</span></div>
+  <div class="records-selection-actions"><button id="printSelected" type="button" class="btn btn-outline-primary"><i class="bi bi-printer me-1" aria-hidden="true"></i>Print selected</button><button id="exportSelected" type="button" class="btn btn-primary"><i class="bi bi-download me-1" aria-hidden="true"></i>Export selected</button></div>
+</section>
+<div class="card records-table-card"><div class="table-responsive"><table class="table table-hover align-middle records-table mb-0"><thead><tr><th scope="col" class="records-check-column"><span class="visually-hidden">Select record</span></th><th scope="col">Ref. No.</th><th scope="col">Type</th><th scope="col">Date</th><th scope="col">Description</th><th scope="col">Created By</th><th scope="col">Status</th><th scope="col">Actions</th></tr></thead><tbody id="recTbl"></tbody></table></div></div>
+</div>
+<div class="modal fade" id="exportOptionsModal" tabindex="-1" aria-labelledby="exportOptionsTitle" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered"><div class="modal-content records-export-modal">
+    <div class="modal-header"><div><h2 class="modal-title fs-5" id="exportOptionsTitle">Export selected records</h2><p id="exportSelectionSummary" class="mb-0 mt-1 text-muted small"></p></div><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button></div>
+    <div class="modal-body"><p class="mb-3">Choose a format. Only the records you selected will be included.</p><div class="d-grid gap-2"><button id="exportSelectedPdf" type="button" class="btn btn-outline-primary text-start"><i class="bi bi-file-earmark-pdf me-2" aria-hidden="true"></i>Export as PDF</button><button id="exportSelectedExcel" type="button" class="btn btn-outline-success text-start"><i class="bi bi-file-earmark-spreadsheet me-2" aria-hidden="true"></i>Export as Excel (.xlsx)</button></div></div>
+  </div></div>
+</div>
+<div class="toast-container"></div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script src="js/official-documents.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="js/supabase.js"></script><script src="js/app.js"></script><script src="js/records.js"></script>
+</body></html>

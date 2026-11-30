@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Forms Management System</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
+<link href="css/style.css" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body class="sign-in-page">
+<main class="sign-in-layout">
+  <span class="bubble-dots bubble-dots-top" aria-hidden="true"></span>
+  <span class="bubble-dots bubble-dots-bottom" aria-hidden="true"></span>
+  <section class="sign-in-brand">
+    <div class="sign-in-brand-icon"><i class="bi bi-file-earmark-text" aria-hidden="true"></i></div>
+    <h1>Document Request System</h1>
+    <p>Manage disbursements, purchase requests, and purchase orders in one place.</p>
+  </section>
+  <section class="card sign-in-card">
+    <div class="sign-in-card-heading"><span class="sign-in-icon"><i class="bi bi-person-lock" aria-hidden="true"></i></span><h2>Welcome back</h2><p>Sign in to your account.</p></div>
+    <form id="loginForm">
+      <div class="mb-3"><label class="form-label" for="email">Email</label><input type="email" class="form-control" id="email" placeholder="Enter your email" autocomplete="username" required></div>
+      <div class="mb-3"><label class="form-label" for="password">Password</label><input type="password" class="form-control" id="password" placeholder="Enter your password" autocomplete="current-password" required></div>
+      <button class="btn btn-primary w-100" type="submit">Sign In <i class="bi bi-arrow-right ms-1" aria-hidden="true"></i></button>
+    </form>
+    <form id="loginMfaForm" class="login-mfa-form" hidden>
+      <div class="mb-3"><label class="form-label" for="loginMfaCode">Authenticator code</label><input id="loginMfaCode" type="text" class="form-control" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required></div>
+      <button class="btn btn-primary w-100" type="submit">Verify and sign in</button>
+      <button id="cancelMfaSignIn" class="btn btn-outline-secondary w-100 mt-2" type="button">Cancel sign in</button>
+    </form>
+    <p id="loginMessage" class="login-message" role="status" aria-live="polite"></p>
+  </section>
+</main>
+<div class="toast-container"></div>
+<script src="js/supabase.js"></script>
+<script>
+const loginMessage=document.getElementById('loginMessage');
+const loginForm=document.getElementById('loginForm');
+const loginMfaForm=document.getElementById('loginMfaForm');
+let pendingMfaFactorId=null;
+const reason=new URLSearchParams(location.search).get('reason');
+if(reason==='inactive') loginMessage.textContent='This account is inactive. Contact an administrator.';
+if(reason==='profile') loginMessage.textContent='Your account could not be verified. Apply the database setup and contact an administrator.';
+if(reason==='mfa') loginMessage.textContent='Verify your authenticator code to continue signing in.';
+
+async function completeSignIn(){
+  const profile=await window.getCurrentProfile();
+  if(!profile||!profile.active){
+    await window.supabaseClient.auth.signOut();
+    throw new Error('This account has no active application profile. Contact an administrator.');
+  }
+  location.href='dashboard.html';
+}
+
+async function continueSignIn(){
+  const {data:assurance,error:assuranceError}=await window.supabaseClient.auth.mfa.getAuthenticatorAssuranceLevel();
+  if(assuranceError) throw assuranceError;
+  if(assurance.nextLevel==='aal2'&&assurance.currentLevel!=='aal2'){
+    const {data,error}=await window.supabaseClient.auth.mfa.listFactors();
+    if(error) throw error;
+    const factor=data.totp?.find(item=>item.status==='verified');
+    if(!factor) throw new Error('Two-factor authentication is required, but no verified authenticator is available.');
+    pendingMfaFactorId=factor.id;
+    loginForm.hidden=true;
+    loginMfaForm.hidden=false;
+    loginMessage.textContent='Enter the current code from your authenticator app.';
+    document.getElementById('loginMfaCode').focus();
+    return;
+  }
+  await completeSignIn();
+}
+
+loginForm.addEventListener('submit',async event=>{
+  event.preventDefault();
+  const button=event.currentTarget.querySelector('button[type="submit"]');
+  button.disabled=true;
+  loginMessage.classList.remove('is-error');
+  try{
+    if(!window.supabaseClient) throw new Error('Supabase is unavailable. Check your connection and configuration.');
+    const {data,error}=await window.supabaseClient.auth.signInWithPassword({
+      email:document.getElementById('email').value.trim(),
+      password:document.getElementById('password').value
+    });
+    if(error) throw error;
+    if(!data.session) throw new Error('Sign-in completed without an active session.');
+    await continueSignIn();
+  }catch(error){
+    loginMessage.textContent=error.message||'Unable to sign in.';
+    loginMessage.classList.add('is-error');
+  }finally{
+    button.disabled=false;
+  }
+});
+
+loginMfaForm.addEventListener('submit',async event=>{
+  event.preventDefault();
+  if(!pendingMfaFactorId) return;
+  const button=event.currentTarget.querySelector('button[type="submit"]');
+  button.disabled=true;
+  loginMessage.classList.remove('is-error');
+  try{
+    const {data:challenge,error:challengeError}=await window.supabaseClient.auth.mfa.challenge({factorId:pendingMfaFactorId});
+    if(challengeError) throw challengeError;
+    const {error:verifyError}=await window.supabaseClient.auth.mfa.verify({
+      factorId:pendingMfaFactorId,
+      challengeId:challenge.id,
+      code:document.getElementById('loginMfaCode').value.trim()
+    });
+    if(verifyError) throw verifyError;
+    const {data:assurance,error:assuranceError}=await window.supabaseClient.auth.mfa.getAuthenticatorAssuranceLevel();
+    if(assuranceError) throw assuranceError;
+    if(assurance.currentLevel!=='aal2') throw new Error('The authenticator step could not be verified. Please try again.');
+    await completeSignIn();
+  }catch(error){
+    loginMessage.textContent=error.message||'Unable to verify the authenticator code.';
+    loginMessage.classList.add('is-error');
+  }finally{
+    button.disabled=false;
+  }
+});
+
+document.getElementById('cancelMfaSignIn').addEventListener('click',async event=>{
+  const button=event.currentTarget;
+  button.disabled=true;
+  try{
+    const {error}=await window.supabaseClient.auth.signOut();
+    if(error) throw error;
+    pendingMfaFactorId=null;
+    loginMfaForm.reset();
+    loginMfaForm.hidden=true;
+    loginForm.hidden=false;
+    loginMessage.classList.remove('is-error');
+    loginMessage.textContent='Sign-in cancelled.';
+  }catch(error){
+    loginMessage.textContent=error.message||'Unable to cancel sign-in.';
+    loginMessage.classList.add('is-error');
+  }finally{
+    button.disabled=false;
+  }
+});
+
+document.addEventListener('DOMContentLoaded',async()=>{
+  if(!window.supabaseClient) return;
+  try{
+    const {data:{session},error}=await window.supabaseClient.auth.getSession();
+    if(error) throw error;
+    if(session) await continueSignIn();
+  }catch(error){
+    loginMessage.textContent=error.message||'Unable to verify your sign-in.';
+    loginMessage.classList.add('is-error');
+  }
+});
+</script>
+</body></html>

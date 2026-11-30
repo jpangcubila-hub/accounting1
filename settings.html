@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Settings | Forms Management System</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
+<link href="css/style.css" rel="stylesheet">
+</head>
+<body class="app-page settings-page">
+<nav class="sidebar" id="sidebar"></nav>
+<main class="main">
+  <header class="topbar page-header settings-page-header">
+    <div><h1>Settings</h1><p>Manage your account, preferences, and notification choices.</p></div>
+  </header>
+  <div id="settingsAuthNotice" class="settings-auth-notice" role="alert" hidden></div>
+  <div class="settings-layout">
+    <nav class="settings-nav card" aria-label="Settings categories">
+      <a href="#account-settings" class="active"><i class="bi bi-person-gear" aria-hidden="true"></i>Account &amp; Profile</a>
+      <a href="#security-settings"><i class="bi bi-shield-lock" aria-hidden="true"></i>Security</a>
+      <a href="#preferences-settings"><i class="bi bi-sliders" aria-hidden="true"></i>Preferences &amp; Appearance</a>
+      <a href="#notification-settings"><i class="bi bi-bell" aria-hidden="true"></i>Notifications</a>
+    </nav>
+    <div class="settings-sections">
+      <section id="account-settings" class="card settings-card">
+        <div class="settings-section-heading"><span class="settings-heading-icon"><i class="bi bi-person-gear" aria-hidden="true"></i></span><div><h2>Account &amp; Profile</h2><p>Update your account details, profile photo, password, and sign-in security.</p></div></div>
+        <form id="profileForm" data-settings-form>
+          <div class="profile-editor">
+            <img id="profileAvatarPreview" class="profile-avatar-preview" alt="Profile avatar" hidden>
+            <span id="profileAvatarFallback" class="profile-avatar-fallback" aria-hidden="true"><i class="bi bi-person-fill"></i></span>
+            <div class="profile-avatar-fields"><label class="form-label" for="profileAvatar">Profile photo</label><input id="profileAvatar" type="file" class="form-control" accept="image/png,image/jpeg,image/webp"><small class="form-text">PNG, JPG, or WebP, up to 2 MB.</small></div>
+          </div>
+          <div class="row g-3 mt-1">
+            <div class="col-md-6"><label class="form-label" for="profileName">Full name</label><input id="profileName" class="form-control" maxlength="100" autocomplete="name" required></div>
+            <div class="col-md-6"><label class="form-label" for="profileEmail">Account email</label><input id="profileEmail" type="email" class="form-control" autocomplete="email" required></div>
+          </div>
+          <div class="settings-actions"><button type="reset" class="btn btn-outline-secondary">Cancel</button><button type="submit" class="btn btn-primary">Save changes</button></div>
+        </form>
+
+        <div id="security-settings" class="settings-subsection">
+          <h3><i class="bi bi-key me-2" aria-hidden="true"></i>Password</h3>
+          <p>Choose a password with at least 8 characters.</p>
+          <form id="passwordForm">
+            <div class="row g-3">
+              <div class="col-md-6"><label class="form-label" for="newPassword">New password</label><input id="newPassword" type="password" class="form-control" minlength="8" autocomplete="new-password" required></div>
+              <div class="col-md-6"><label class="form-label" for="confirmPassword">Confirm new password</label><input id="confirmPassword" type="password" class="form-control" minlength="8" autocomplete="new-password" required></div>
+            </div>
+            <div class="settings-actions"><button type="reset" class="btn btn-outline-secondary">Cancel</button><button type="submit" class="btn btn-primary">Update password</button></div>
+          </form>
+        </div>
+
+        <div class="settings-subsection">
+          <div class="settings-subsection-heading"><div><h3><i class="bi bi-shield-lock me-2" aria-hidden="true"></i>Two-factor authentication</h3><p>Add an authenticator app as a second sign-in step. Supabase Auth manages enrollment and verification.</p></div><span id="mfaStatus" class="settings-state-badge">Checking status…</span></div>
+          <div id="mfaSetupPanel" hidden>
+            <p class="settings-inline-note">Scan this QR code with an authenticator app, then enter its current verification code.</p>
+            <img id="mfaQrCode" class="mfa-qr-code" alt="Authenticator enrollment QR code">
+            <p class="settings-secret">Manual setup key: <code id="mfaSecret"></code></p>
+            <form id="mfaVerifyForm" class="mfa-code-form">
+              <div><label class="form-label" for="mfaCode">Authenticator code</label><input id="mfaCode" class="form-control" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required></div>
+              <button type="submit" class="btn btn-primary">Verify and enable</button>
+              <button id="cancelMfaSetup" type="button" class="btn btn-outline-secondary">Cancel</button>
+            </form>
+          </div>
+          <div id="mfaDisablePanel" hidden>
+            <p class="settings-inline-note">To turn off two-factor authentication, verify a current code from your authenticator app.</p>
+            <form id="mfaDisableForm" class="mfa-code-form">
+              <div><label class="form-label" for="mfaDisableCode">Authenticator code</label><input id="mfaDisableCode" class="form-control" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required></div>
+              <button type="submit" class="btn btn-outline-danger">Verify and disable</button>
+            </form>
+          </div>
+          <div id="mfaEnablePanel" class="settings-mfa-enable" hidden><button id="startMfaSetup" type="button" class="btn btn-outline-primary"><i class="bi bi-shield-plus me-1" aria-hidden="true"></i>Set up authenticator</button></div>
+        </div>
+      </section>
+
+      <section id="preferences-settings" class="card settings-card">
+        <div class="settings-section-heading"><span class="settings-heading-icon"><i class="bi bi-sliders" aria-hidden="true"></i></span><div><h2>Preferences &amp; Appearance</h2><p>Personalize how the application looks and how dates and numbers are displayed.</p></div></div>
+        <form id="preferencesForm" data-settings-form>
+          <div class="row g-3">
+            <div class="col-md-6"><label class="form-label" for="prefTheme">Theme</label><select id="prefTheme" class="form-select"><option value="light">Light</option><option value="dark">Dark</option></select><small class="form-text">Applies across the application on this account.</small></div>
+            <div class="col-md-6"><label class="form-label" for="prefLocale">Language and regional conventions</label><select id="prefLocale" class="form-select"><option value="en-PH">English (Philippines)</option><option value="fil-PH">Filipino (Philippines)</option><option value="en-US">English (United States)</option></select><small class="form-text">Regional settings affect date and number formatting; interface labels remain in English.</small></div>
+            <div class="col-md-6"><label class="form-label" for="prefTimezone">Time zone</label><select id="prefTimezone" class="form-select"><option value="Asia/Manila">Asia/Manila</option><option value="UTC">UTC</option><option value="America/Los_Angeles">America/Los_Angeles</option><option value="America/New_York">America/New_York</option><option value="Europe/London">Europe/London</option><option value="Asia/Singapore">Asia/Singapore</option><option value="Asia/Tokyo">Asia/Tokyo</option><option value="Australia/Sydney">Australia/Sydney</option></select></div>
+            <div class="col-md-6"><label class="form-label" for="prefDateFormat">Date format</label><select id="prefDateFormat" class="form-select"><option value="locale">Regional default</option><option value="mdy">MM/DD/YYYY</option><option value="dmy">DD/MM/YYYY</option><option value="ymd">YYYY-MM-DD</option></select></div>
+            <div class="col-md-6"><label class="form-label" for="prefNumberFormat">Number format</label><select id="prefNumberFormat" class="form-select"><option value="locale">Regional default</option><option value="en-PH">1,234.56</option><option value="de-DE">1.234,56</option></select></div>
+          </div>
+          <div class="settings-actions"><button type="reset" class="btn btn-outline-secondary">Cancel</button><button type="submit" class="btn btn-primary">Save changes</button></div>
+        </form>
+      </section>
+
+      <section id="notification-settings" class="card settings-card">
+        <div class="settings-section-heading"><span class="settings-heading-icon"><i class="bi bi-bell" aria-hidden="true"></i></span><div><h2>Notifications</h2><p>Choose which notification preferences are saved to your account.</p></div></div>
+        <form id="notificationsForm" data-settings-form>
+          <div class="notification-setting">
+            <div><strong>Email alert preference</strong><p>Save whether you want email alerts. Automated email delivery is not configured in this application.</p></div>
+            <div class="form-check form-switch"><input id="notifyEmail" class="form-check-input" type="checkbox" role="switch"><label class="form-check-label visually-hidden" for="notifyEmail">Email alert preference</label></div>
+          </div>
+          <div class="notification-setting">
+            <div><strong>Browser alerts</strong><p>Show browser notifications while this application is open. This is not background web push.</p><span id="browserNotificationStatus" class="settings-inline-status" role="status"></span></div>
+            <div class="form-check form-switch"><input id="notifyBrowser" class="form-check-input" type="checkbox" role="switch"><label class="form-check-label visually-hidden" for="notifyBrowser">Browser alerts</label></div>
+          </div>
+          <div class="notification-setting">
+            <div><strong>In-app activity</strong><p>Show routine success and activity messages inside the application.</p></div>
+            <div class="form-check form-switch"><input id="notifyInApp" class="form-check-input" type="checkbox" role="switch"><label class="form-check-label visually-hidden" for="notifyInApp">In-app activity</label></div>
+          </div>
+          <div class="settings-actions"><button type="reset" class="btn btn-outline-secondary">Cancel</button><button type="submit" class="btn btn-primary">Save changes</button></div>
+        </form>
+      </section>
+    </div>
+  </div>
+</main>
+<div class="toast-container"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="js/supabase.js"></script><script src="js/app.js"></script><script src="js/settings.js"></script>
+</body></html>
